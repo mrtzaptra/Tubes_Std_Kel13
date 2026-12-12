@@ -74,3 +74,22 @@ void showLumbung(ListLumbung LB) {
         no++;
     }
 }
+
+// mekanik game
+int tentukanHargaJual(string namaTanaman) {
+    int harga = 60;
+    if (namaTanaman == "Gandum" || namaTanaman == "gandum") {
+        harga = 50;
+    } else if (namaTanaman == "Jagung" || namaTanaman == "jagung") {
+        harga = 80;
+    } else if (namaTanaman == "Wortel" || namaTanaman == "wortel") {
+        harga = 100;
+    } else if (namaTanaman == "Tebu" || namaTanaman == "tebu") {
+        harga = 120;
+    } else if (namaTanaman == "Apel" || namaTanaman == "apel") {
+        harga = 150;
+    } else {
+        harga = 60;
+    }
+    return harga;
+}
