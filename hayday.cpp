@@ -93,3 +93,117 @@ int tentukanHargaJual(string namaTanaman) {
     }
     return harga;
 }
+
+// MLL
+void createListLahan(ListLahan &LL) {
+    LL.firstParent = nullptr;
+}
+
+adrLahan alokasiLahan(Lahan data) {
+    adrLahan p = new ElmLahan;
+    p->info = data;
+    p->nextParent = nullptr;
+    p->firstChild = nullptr;
+    return p;
+}
+
+adrPetak alokasiPetak(PetakTanam data) {
+    adrPetak c = new ElmPetak;
+    c->info = data;
+    c->nextChild = nullptr;
+    return c;
+}
+
+adrLahan searchLahan(ListLahan LL, int idLahan) {
+    adrLahan P = LL.firstParent;
+    while (P != nullptr) {
+        if (P->info.idLahan == idLahan) {
+            return P;
+        }
+        P = P->nextParent;
+    }
+    return nullptr;
+}
+
+void insertLastLahan(ListLahan &LL, adrLahan P) {
+    if (P != nullptr) {
+        if (LL.firstParent == nullptr) {
+            LL.firstParent = P;
+        } else {
+            adrLahan last = LL.firstParent;
+            while (last->nextParent != nullptr) {
+                last = last->nextParent;
+            }
+            last->nextParent = P;
+        }
+    }
+}
+
+void insertLastPetak(ListLahan &LL, int idLahan, adrPetak C) {
+    if (C != nullptr) {
+        adrLahan P = searchLahan(LL, idLahan);
+        if (P == nullptr) {
+            cout << "[Gagal] Lahan dengan ID " << idLahan << " tidak ditemukan." << endl;
+            delete C;
+        } else if (P->info.kapasitasMaks <= 0) {
+            cout << "[Gagal] Kapasitas maksimal lahan tidak valid." << endl;
+            delete C;
+        } else {
+            int jumlahPetak = 0;
+            bool idDuplikat = false;
+            adrPetak cek = P->firstChild;
+
+            while (cek != nullptr) {
+                if (cek->info.idPetak == C->info.idPetak) {
+                    idDuplikat = true;
+                }
+                jumlahPetak++;
+                cek = cek->nextChild;
+            }
+
+            if (idDuplikat == true) {
+                cout << "[Gagal] ID Petak " << C->info.idPetak << " sudah digunakan di lahan ini." << endl;
+                delete C;
+            } else if (jumlahPetak >= P->info.kapasitasMaks) {
+                cout << "[Gagal] Lahan '" << P->info.namaLahan << "' sudah penuh (Maks: "
+                     << P->info.kapasitasMaks << " petak)." << endl;
+                delete C;
+            } else {
+                if (P->firstChild == nullptr) {
+                    P->firstChild = C;
+                } else {
+                    adrPetak lastChild = P->firstChild;
+                    while (lastChild->nextChild != nullptr) {
+                        lastChild = lastChild->nextChild;
+                    }
+                    lastChild->nextChild = C;
+                }
+                cout << "[Berhasil] Benih '" << C->info.namaBenih << "' berhasil ditanam di "
+                     << P->info.namaLahan << "." << endl;
+            }
+        }
+    }
+}
+
+//
+void siramiDanSiapkanPanen(ListLahan &LL, int idLahan) {
+    adrLahan P = searchLahan(LL, idLahan);
+    if (P == nullptr) {
+        cout << "[Gagal] Lahan dengan ID " << idLahan << " tidak ditemukan." << endl;
+    } else if (P->firstChild == nullptr) {
+        cout << "[Info] Tidak ada tanaman di '" << P->info.namaLahan << "' untuk disiram." << endl;
+    } else {
+        adrPetak C = P->firstChild;
+        int jumlahDisiram = 0;
+        while (C != nullptr) {
+            if (C->info.siapPanen == false) {
+                C->info.siapPanen = true;
+                jumlahDisiram++;
+            }
+            C = C->nextChild;
+        }
+
+        cout << "[Berhasil] Lahan '" << P->info.namaLahan << "' telah disiram! ("
+             << jumlahDisiram << " petak berubah menjadi SIAP PANEN)." << endl;
+    }
+}
