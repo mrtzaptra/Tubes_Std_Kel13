@@ -166,7 +166,63 @@ void insertLastPetak(ListLahan &LL, int idLahan, adrPetak C) {
     }
 }
 
-//
+void deletePetak(adrLahan P, int idPetak) {
+    if (P != nullptr) {
+        if (P->firstChild != nullptr) {
+            adrPetak curr = P->firstChild;
+            adrPetak prev = nullptr;
+
+            while (curr != nullptr && curr->info.idPetak != idPetak) {
+                prev = curr;
+                curr = curr->nextChild;
+            }
+
+            if (curr != nullptr) {
+                if (prev == nullptr) {
+                    P->firstChild = curr->nextChild;
+                } else {
+                    prev->nextChild = curr->nextChild;
+                }
+                delete curr;
+            }
+        }
+    }
+}
+
+void showAllLahan(ListLahan LL) {
+    cout << "=== KONDISI SEMUA LAHAN & PETAK TANAMAN ===" << endl;
+    if (LL.firstParent == nullptr) {
+        cout << "Belum ada area lahan yang dibuka." << endl;
+    } else {
+        adrLahan P = LL.firstParent;
+        while (P != nullptr) {
+            cout << "Lahan [ID: " << P->info.idLahan << "] " << P->info.namaLahan
+                 << " (Kapasitas Maks: " << P->info.kapasitasMaks << " petak)" << endl;
+
+            adrPetak C = P->firstChild;
+            if (C == nullptr) {
+                cout << "   -> (Lahan kosong, belum ada tanaman)" << endl;
+            } else {
+                while (C != nullptr) {
+                    string statusPanen;
+                    if (C->info.siapPanen == true) {
+                        statusPanen = "SIAP PANEN";
+                    } else {
+                        statusPanen = "Belum Siap Panen";
+                    }
+
+                    cout << "   -> Petak [ID: " << C->info.idPetak << "] "
+                         << C->info.namaBenih
+                         << " | Estimasi Hasil: " << C->info.jumlahHasil
+                         << " | Status: " << statusPanen << endl;
+                    C = C->nextChild;
+                }
+            }
+            P = P->nextParent;
+        }
+    }
+}
+
 // mekanik game
 int tentukanHargaJual(string namaTanaman) {
     int harga = 60;
@@ -290,3 +346,51 @@ void jualHasilPanen(ListLumbung &LB, string namaTanaman, int jumlahJual, int &ko
         }
     }
 }
+
+void loadDataDummy(ListLahan &LL, ListLumbung &LB) {
+    // 1. Lahan 1 (Kapasitas 3, terisi 2 petak)
+    Lahan l1;
+    l1.idLahan = 1;
+    l1.namaLahan = "Lahan Utama";
+    l1.kapasitasMaks = 3;
+    insertLastLahan(LL, alokasiLahan(l1));
+
+    PetakTanam p1;
+    p1.idPetak = 101;
+    p1.namaBenih = "Gandum";
+    p1.siapPanen = true;
+    p1.jumlahHasil = 10;
+    insertLastPetak(LL, 1, alokasiPetak(p1));
+
+    PetakTanam p2;
+    p2.idPetak = 102;
+    p2.namaBenih = "Jagung";
+    p2.siapPanen = false;
+    p2.jumlahHasil = 5;
+    insertLastPetak(LL, 1, alokasiPetak(p2));
+
+    // Lahan 2 (Kapasitas 2, terisi 1 petak)
+    Lahan l2;
+    l2.idLahan = 2;
+    l2.namaLahan = "Kebun Buah";
+    l2.kapasitasMaks = 2;
+    insertLastLahan(LL, alokasiLahan(l2));
+
+    PetakTanam p3;
+    p3.idPetak = 201;
+    p3.namaBenih = "Apel";
+    p3.siapPanen = false;
+    p3.jumlahHasil = 8;
+    insertLastPetak(LL, 2, alokasiPetak(p3));
+
+   // Stok Lumbung
+    HasilPanen h1;
+    h1.idProduk = 1;
+    h1.namaTanaman = "Wortel";
+    h1.jumlahStok = 15;
+    h1.hargaJual = 100;
+    insertLastPanen(LB, alokasiPanen(h1));
+
+    cout << "[Info] Data dummy presentasi berhasil dimuat!\n" << endl;
+}
+
