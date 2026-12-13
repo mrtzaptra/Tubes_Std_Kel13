@@ -72,3 +72,9 @@ void insertLastLahan(ListLahan &LL, ElmLahan *P);
 void insertLastPetak(ListLahan &LL, int idLahan, ElmPetak *C);
 void deletePetak(ElmLahan *P, int idPetak);
 void showAllLahan(ListLahan LL);
+
+// Mekanik
+int tentukanHargaJual(string namaTanaman);
+void siramiDanSiapkanPanen(ListLahan &LL, int idLahan);
+void panenSemuaDiLahan(ListLahan &LL, ListLumbung &LB, int idLahan);
+void jualHasilPanen(ListLumbung &LB, string namaTanaman, int jumlahJual, int &koinPemain);
