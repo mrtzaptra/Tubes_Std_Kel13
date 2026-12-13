@@ -78,3 +78,4 @@ int tentukanHargaJual(string namaTanaman);
 void siramiDanSiapkanPanen(ListLahan &LL, int idLahan);
 void panenSemuaDiLahan(ListLahan &LL, ListLumbung &LB, int idLahan);
 void jualHasilPanen(ListLumbung &LB, string namaTanaman, int jumlahJual, int &koinPemain);
+void loadDataDummy(ListLahan &LL, ListLumbung &LB);
