@@ -1,4 +1,4 @@
-#include "hay.h"
+#include "hayday.h"
 
 void createListLumbung(ListLumbung &LB) {
     LB.first = nullptr;
@@ -73,25 +73,6 @@ void showLumbung(ListLumbung LB) {
         p = p->next;
         no++;
     }
-}
-
-// mekanik game
-int tentukanHargaJual(string namaTanaman) {
-    int harga = 60;
-    if (namaTanaman == "Gandum" || namaTanaman == "gandum") {
-        harga = 50;
-    } else if (namaTanaman == "Jagung" || namaTanaman == "jagung") {
-        harga = 80;
-    } else if (namaTanaman == "Wortel" || namaTanaman == "wortel") {
-        harga = 100;
-    } else if (namaTanaman == "Tebu" || namaTanaman == "tebu") {
-        harga = 120;
-    } else if (namaTanaman == "Apel" || namaTanaman == "apel") {
-        harga = 150;
-    } else {
-        harga = 60;
-    }
-    return harga;
 }
 
 // MLL
@@ -186,6 +167,25 @@ void insertLastPetak(ListLahan &LL, int idLahan, adrPetak C) {
 }
 
 //
+// mekanik game
+int tentukanHargaJual(string namaTanaman) {
+    int harga = 60;
+    if (namaTanaman == "Gandum" || namaTanaman == "gandum") {
+        harga = 50;
+    } else if (namaTanaman == "Jagung" || namaTanaman == "jagung") {
+        harga = 80;
+    } else if (namaTanaman == "Wortel" || namaTanaman == "wortel") {
+        harga = 100;
+    } else if (namaTanaman == "Tebu" || namaTanaman == "tebu") {
+        harga = 120;
+    } else if (namaTanaman == "Apel" || namaTanaman == "apel") {
+        harga = 150;
+    } else {
+        harga = 60;
+    }
+    return harga;
+}
+
 void siramiDanSiapkanPanen(ListLahan &LL, int idLahan) {
     adrLahan P = searchLahan(LL, idLahan);
     if (P == nullptr) {
@@ -205,5 +205,88 @@ void siramiDanSiapkanPanen(ListLahan &LL, int idLahan) {
 
         cout << "[Berhasil] Lahan '" << P->info.namaLahan << "' telah disiram! ("
              << jumlahDisiram << " petak berubah menjadi SIAP PANEN)." << endl;
+    }
+}
+
+void panenSemuaDiLahan(ListLahan &LL, ListLumbung &LB, int idLahan) {
+    adrLahan P = searchLahan(LL, idLahan);
+    if (P == nullptr) {
+        cout << "[Gagal] Lahan dengan ID " << idLahan << " tidak ditemukan." << endl;
+    } else if (P->firstChild == nullptr) {
+        cout << "[Info] Lahan '" << P->info.namaLahan << "' kosong, tidak ada yang bisa dipanen." << endl;
+    } else {
+        adrPetak C = P->firstChild;
+        int totalPetakDipanen = 0;
+
+        while (C != nullptr) {
+            adrPetak nextNode = C->nextChild;
+
+            if (C->info.siapPanen == true) {
+                adrPanen existing = searchPanen(LB, C->info.namaBenih);
+
+                if (existing != nullptr) {
+                    existing->info.jumlahStok += C->info.jumlahHasil;
+                } else {
+                    int idBaru = 1;
+                    adrPanen temp = LB.first;
+                    while (temp != nullptr) {
+                        if (temp->info.idProduk >= idBaru) {
+                            idBaru = temp->info.idProduk + 1;
+                        }
+                        temp = temp->next;
+                    }
+
+                    HasilPanen dataBaru;
+                    dataBaru.idProduk = idBaru;
+                    dataBaru.namaTanaman = C->info.namaBenih;
+                    dataBaru.jumlahStok = C->info.jumlahHasil;
+                    dataBaru.hargaJual = tentukanHargaJual(C->info.namaBenih);
+
+                    adrPanen nodeBaru = alokasiPanen(dataBaru);
+                    insertLastPanen(LB, nodeBaru);
+                }
+
+                cout << "   + Memanen " << C->info.jumlahHasil << " " << C->info.namaBenih
+                     << " dari Petak ID " << C->info.idPetak << " ke Lumbung." << endl;
+
+                deletePetak(P, C->info.idPetak);
+                totalPetakDipanen++;
+            }
+
+            C = nextNode;
+        }
+
+        if (totalPetakDipanen == 0) {
+            cout << "[Info] Belum ada tanaman yang siap panen di '" << P->info.namaLahan
+                 << "'. Silakan siram lahan terlebih dahulu." << endl;
+        } else {
+            cout << "[Berhasil] Total " << totalPetakDipanen << " petak berhasil dipanen ke Silo!" << endl;
+        }
+    }
+}
+
+void jualHasilPanen(ListLumbung &LB, string namaTanaman, int jumlahJual, int &koinPemain) {
+    if (jumlahJual <= 0) {
+        cout << "[Gagal] Jumlah penjualan harus lebih dari 0." << endl;
+    } else {
+        adrPanen P = searchPanen(LB, namaTanaman);
+        if (P == nullptr) {
+            cout << "[Gagal] Tanaman '" << namaTanaman << "' tidak ditemukan di lumbung." << endl;
+        } else if (P->info.jumlahStok < jumlahJual) {
+            cout << "[Gagal] Stok '" << namaTanaman << "' tidak mencukupi (Tersedia: "
+                 << P->info.jumlahStok << ")." << endl;
+        } else {
+            int pendapatan = jumlahJual * P->info.hargaJual;
+            P->info.jumlahStok -= jumlahJual;
+            koinPemain += pendapatan;
+
+            cout << "[Berhasil] Terjual " << jumlahJual << " " << namaTanaman
+                 << " seharga " << pendapatan << " Koin!" << endl;
+
+            if (P->info.jumlahStok == 0) {
+                deletePanen(LB, namaTanaman);
+                cout << "[Info] Stok '" << namaTanaman << "' habis dan dihapus dari daftar lumbung." << endl;
+            }
+        }
     }
 }
