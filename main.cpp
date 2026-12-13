@@ -8,6 +8,7 @@ int main() {
 
     createListLahan(LL);
     createListLumbung(LB);
+    loadDataDummy(LL, LB);
 
     do {
         cout << "=============================================" << endl;
@@ -28,11 +29,11 @@ int main() {
         cin >> pilihan;
         cout << endl;
 
-        switch (pilihan) {
-            case 1: {
+        if (pilihan == 1) { 
                 Lahan dataLahan;
                 cout << "ID Lahan Baru     : "; cin >> dataLahan.idLahan;
-                cout << "Nama Area Lahan   : "; getline(cin >> ws, dataLahan.namaLahan);
+                cout << "Nama Area Lahan (tanpa spasi, gunakan '_' cth: Lahan_Baru) : ";
+                cin >> dataLahan.namaLahan;
                 cout << "Kapasitas Petak   : "; cin >> dataLahan.kapasitasMaks;
 
                 if (searchLahan(LL, dataLahan.idLahan) != nullptr) {
@@ -44,14 +45,25 @@ int main() {
                     insertLastLahan(LL, P);
                     cout << "[Berhasil] Area '" << dataLahan.namaLahan << "' berhasil dibuka." << endl;
                 }
-                break;
-            }
-            case 2: {
+        } else if (pilihan == 2) {
                 int idLahanTarget;
                 PetakTanam dataPetak;
                 cout << "ID Lahan Tujuan   : "; cin >> idLahanTarget;
                 cout << "ID Petak Baru     : "; cin >> dataPetak.idPetak;
-                cout << "Nama Benih        : "; getline(cin >> ws, dataPetak.namaBenih);
+
+                cout << "\n--- Daftar Benih Tersedia ---" << endl;
+                cout << "- Gandum  (Harga Jual: 50 Koin)" << endl;
+                cout << "- Jagung  (Harga Jual: 80 Koin)" << endl;
+                cout << "- Wortel  (Harga Jual: 100 Koin)" << endl;
+                cout << "- Tebu    (Harga Jual: 120 Koin)" << endl;
+                cout << "- Apel    (Harga Jual: 150 Koin)" << endl;
+                cout << "- Lainya  (Harga Jual: 60 Koin)" << endl;
+                cout << "Note : Pastikan sesuai namanya," << endl;
+                cout << "jika tidak ada terhitung lain nya" << endl;
+                cout << "-----------------------------" << endl;
+            
+                cout << "Nama Benih (tanpa spasi, gunakan '_' cth: Gandum_Emas)     : ";
+                cin >> dataPetak.namaBenih;
                 cout << "Estimasi Hasil    : "; cin >> dataPetak.jumlahHasil;
                 dataPetak.siapPanen = false;
 
@@ -61,41 +73,30 @@ int main() {
                     ElmPetak *C = alokasiPetak(dataPetak);
                     insertLastPetak(LL, idLahanTarget, C);
                 }
-                break;
-            }
-            case 3:
+          } else if (pilihan == 3) {
                 showAllLahan(LL);
-                break;
-            case 4: {
+          } else if (pilihan == 4) {
                 int idLahanTarget;
                 cout << "ID Lahan yang disiram: "; cin >> idLahanTarget;
                 siramiDanSiapkanPanen(LL, idLahanTarget);
-                break;
-            }
-            case 5: {
+          } else if (pilihan == 5) {
                 int idLahanTarget;
                 cout << "ID Lahan yang dipanen: "; cin >> idLahanTarget;
                 panenSemuaDiLahan(LL, LB, idLahanTarget);
-                break;
-            }
-            case 6:
+          } else if (pilihan == 6) {
                 showLumbung(LB);
-                break;
-            case 7: {
+          } else if (pilihan == 7) {
                 string namaTanaman;
                 int jumlahJual;
-                cout << "Nama Tanaman yang dijual : "; getline(cin >> ws, namaTanaman);
+                cout << "Nama Tanaman (tanpa spasi, gunakan '_' cth: Gandum_Emas)     : ";
+                cin >> namaTanaman;
                 cout << "Jumlah Stok dijual       : "; cin >> jumlahJual;
                 jualHasilPanen(LB, namaTanaman, jumlahJual, koinPemain);
-                break;
-            }
-            case 0:
+           } else if (pilihan == 0) {
                 cout << "Terima kasih telah bermain!" << endl;
-                break;
-            default:
+            } else {
                 cout << "Pilihan tidak valid." << endl;
-                break;
-        }
+            }
         cout << endl;
 
     } while (pilihan != 0);
